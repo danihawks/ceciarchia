@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Storia Greca</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg-front: #ffffff;
+            --card-bg-back: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        main {
+            width: 100%;
+            max-width: 800px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @media (min-width: 640px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .topic-btn {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 140px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .topic-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .topic-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: #cbd5e1;
+        }
+
+        .topic-btn:hover::after {
+            opacity: 1;
+        }
+
+        .topic-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.4;
+            margin-bottom: 1rem;
+        }
+
+        .card-count {
+            align-self: flex-start;
+            background-color: #eff6ff;
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid #dbeafe;
+        }
+
+        /* Session/Study Screen */
+        .study-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .back-to-dash {
+            align-self: flex-start;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            transition: color 0.2s ease;
+        }
+
+        .back-to-dash:hover {
+            color: var(--primary);
+        }
+
+        /* Progress Area */
+        .progress-container {
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, #60a5fa 100%);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 9999px;
+        }
+
+        /* Flashcard Component */
+        .flashcard-wrapper {
+            width: 100%;
+            height: 380px;
+            perspective: 1200px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-next-preview {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scale(0.96) translateY(12px) translateZ(-30px);
+            opacity: 0.85;
+            z-index: 1;
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        .card-front {
+            background-color: var(--card-bg-front);
+            color: var(--text-primary);
+        }
+
+        .card-back {
+            background-color: var(--card-bg-back);
+            color: var(--text-primary);
+            transform: rotateY(180deg);
+        }
+
+        .card-type-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .card-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.6;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 90%;
+        }
+
+        .card-back .card-text {
+            font-weight: 500;
+            font-size: 1.2rem;
+            align-items: flex-start;
+            text-align: left;
+            width: 100%;
+            max-width: 100%;
+            overflow-y: auto;
+            white-space: pre-line;
+        }
+
+        .tap-hint {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+            background: #f1f5f9;
+            padding: 0.4rem 0.8rem;
+            border-radius: 9999px;
+        }
+
+        /* Buttons Container */
+        .action-buttons {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .btn {
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: var(--success-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* End Screen */
+        .end-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 3rem 1.5rem;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .end-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .end-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+        }
+
+        .end-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            max-width: 500px;
+            line-height: 1.5;
+        }
+
+        .error-box {
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .error-box-title {
+            color: var(--danger);
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .error-box-text {
+            color: #7f1d1d;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes swipeAway {
+            0% {
+                transform: rotateY(180deg) translateX(0) rotate(0deg);
+                opacity: 1;
+                z-index: 2;
+            }
+            100% {
+                transform: rotateY(180deg) translateX(150%) rotate(20deg);
+                opacity: 0;
+                z-index: 2;
+            }
+        }
+
+        @keyframes sendToBack {
+            0% {
+                transform: rotateY(180deg) translateY(0) translateZ(0);
+                z-index: 3;
+                opacity: 1;
+            }
+            45% {
+                transform: rotateY(180deg) translateY(-105%) translateZ(120px) rotateX(-10deg);
+                z-index: 3;
+                opacity: 1;
+            }
+            55% {
+                transform: rotateY(0deg) translateY(-105%) translateZ(-80px) scale(0.95);
+                z-index: 0;
+                opacity: 0.8;
+            }
+            100% {
+                transform: rotateY(0deg) translateY(12px) translateZ(-30px) scale(0.96);
+                z-index: 0;
+                opacity: 0;
+            }
+        }
+
+        .swipe-away {
+            animation: swipeAway 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
+
+        .send-to-back {
+            animation: sendToBack 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
+
+        .promote-to-front {
+            transform: scale(1) translateY(0) translateZ(0) !important;
+            opacity: 1 !important;
+            z-index: 2 !important;
+        }
+
+        .no-transition {
+            transition: none !important;
+        }
+
+        @keyframes previewEnter {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(0) translateZ(-50px);
+            }
+            to {
+                opacity: 0.85;
+                transform: scale(0.96) translateY(12px) translateZ(-30px);
+            }
+        }
+
+        .preview-enter {
+            animation: previewEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(10px); }
+        }
+
+        .fade-out {
+            animation: fadeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* Keyboard indicators for study accessibility */
+        .kbd-guide {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            opacity: 0.7;
+        }
+
+        kbd {
+            background: #e2e8f0;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            padding: 0.1rem 0.4rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏛️ Flashcards Storia Greca</h1>
+        <p class="subtitle">Seleziona un argomento per iniziare lo studio</p>
+    </header>
+
+    <main>
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard"></div>
+
+        <!-- Study Session Container -->
+        <div id="study-container" class="study-container">
+            <button class="back-to-dash" onclick="exitSession()">
+                ← Torna alla Dashboard
+            </button>
+
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="progress-text">Carta 1 di 15</span>
+                    <span id="progress-percentage">0% completato</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar-fill" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- Flashcard -->
+            <div class="flashcard-wrapper">
+                <!-- Background Preview Card -->
+                <div id="flashcard-next" class="flashcard-next-preview">
+                    <div class="card-face card-front">
+                        <div class="card-type-label" id="card-next-topic-label">Prossima</div>
+                        <div class="card-text" id="next-question-text">Domanda</div>
+                        <div class="tap-hint">
+                            <span>🔄 Tocca per rivelare la risposta</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="flashcard" class="flashcard" onclick="flipCard()">
+                    <!-- Front (Question) -->
+                    <div class="card-face card-front">
+                        <div class="card-type-label" id="card-topic-label">Mazzo</div>
+                        <div class="card-text" id="question-text">Domanda</div>
+                        <div class="tap-hint">
+                            <span>🔄 Tocca per rivelare la risposta</span>
+                        </div>
+                    </div>
+                    <!-- Back (Answer) -->
+                    <div class="card-face card-back">
+                        <div class="card-type-label">Risposta</div>
+                        <div class="card-text" id="answer-text">Risposta</div>
+                        <div class="tap-hint">
+                            <span>🔄 Tocca per vedere la domanda</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Shown below card when flipped) -->
+            <div id="action-buttons" class="action-buttons">
+                <button class="btn btn-danger" onclick="handleResponse(false)">
+                    ❌ Non la so
+                </button>
+                <button class="btn btn-success" onclick="handleResponse(true)">
+                    ✅ Lo so
+                </button>
+            </div>
+
+            <div class="kbd-guide">
+                <span>Scorciatoie tastiera: <kbd>Spazio</kbd> Gira card | <kbd>1</kbd> Non la so | <kbd>2</kbd> Lo so</span>
+            </div>
+        </div>
+
+        <!-- End of Session Screen -->
+        <div id="end-container" class="end-container">
+            <div class="end-icon">🎉</div>
+            <div class="end-title">Mazzo completato!</div>
+            <div id="end-message" class="end-text">Ottimo lavoro! Hai completato tutte le carte di questo argomento.</div>
+
+            <!-- Error deck retry option -->
+            <div id="error-box" class="error-box" style="display: none;">
+                <div class="error-box-title">⚠️ Carte da rivedere</div>
+                <div class="error-box-text">
+                    Ci sono alcune carte su cui hai avuto incertezze durante questa sessione. Vuoi ripassare solo quelle?
+                </div>
+                <button class="btn btn-danger" style="margin: 0 auto;" onclick="retryErrors()">
+                    Ripassa solo gli errori (<span id="error-count-badge">0</span> carte)
+                </button>
+            </div>
+
+            <button class="btn btn-primary" onclick="exitSession()">
+                Torna alla Dashboard
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // Database autogenerato da Excel
+        const DATABASE_FLASHCARDS = {
+  "Metodo Storico e Civiltà Egee": [
+    {
+      "id": 1,
+      "q": "Qual è la differenza fondamentale tra fonti primarie e secondarie nello studio della storia greca?",
+      "a": "Le fonti primarie sono oggetti e documenti diretti come papiri, monete ed epigrafi, mentre le fonti secondarie sono opere letterarie come la storiografia, il teatro e la poesia."
+    },
+    {
+      "id": 2,
+      "q": "Che cosa intendevano gli antichi greci con il termine aletheia in ambito storiografico?",
+      "a": "L'aletheia (verità) è letteralmente 'ciò che non deve restare nascosto'; tuttavia, non era intesa in senso assoluto, bensì come una verità soggettiva costruita confrontando diverse versioni dei fatti."
+    },
+    {
+      "id": 3,
+      "q": "In che cosa consiste il metodo dell'autopsia utilizzato dallo storico Tucidide?",
+      "a": "L'autopsia è il metodo che si basa sul 'vedere da sé', ovvero ricostruire i fatti storici vivendoli in prima persona o basandosi sulle testimonianze oculari dirette di chi vi ha assistito."
+    },
+    {
+      "id": 4,
+      "q": "Quale fu il merito principale di Heinrich Schliemann?",
+      "a": "Schliemann fu un pioniere dell'archeologia egea che dimostrò la storicità dei miti omerici portando alla luce i resti della città di Troia e le ricche tombe reali di Micene."
+    },
+    {
+      "id": 5,
+      "q": "Quale grande scoperta è associata all'archeologo Arthur Evans?",
+      "a": "Evans è l'archeologo professionista che ha scoperto il palazzo di Cnosso a Creta, rivelando al mondo l'esistenza della civiltà minoica e dei suoi sistemi di scrittura."
+    },
+    {
+      "id": 6,
+      "q": "Su quale organizzazione si fondava la civiltà minoica?",
+      "a": "Si basava sul sistema palaziale, dove grandi palazzi plurifunzionali, come quello di Cnosso, fungevano da centri amministrativi per controllare beni e risorse del territorio circostante."
+    },
+    {
+      "id": 7,
+      "q": "Che cos'è la Lineare A?",
+      "a": "La Lineare A è un sistema di scrittura sillabica utilizzato dai Minoici per necessità amministrative; tuttora risulta difficilmente decifrabile poiché non esprimeva una lingua greca."
+    },
+    {
+      "id": 8,
+      "q": "Chi erano i fondatori della civiltà micenea?",
+      "a": "I Micenei discendevano da una popolazione indoeuropea insediatasi in Grecia intorno al 2300 a.C., la quale ebbe un grande sviluppo a partire dal XVII secolo a.C. ed è considerata l'antenata dei greci."
+    },
+    {
+      "id": 9,
+      "q": "Quale figura ricopriva il vertice della società micenea?",
+      "a": "Il vertice della società era occupato dal wanax, il signore del palazzo, un valoroso guerriero che deteneva al contempo la funzione di comando politico, militare e religioso."
+    },
+    {
+      "id": 10,
+      "q": "Quale ruolo sociale e lavorativo svolgeva il damos nella società micenea?",
+      "a": "Il damos era il popolo organizzato in piccole comunità nei villaggi; si occupava di lavorare le terre del re, dell'aristocrazia o quelle pubbliche a loro distribuite."
+    },
+    {
+      "id": 11,
+      "q": "Cos'è la Lineare B e perché è stata fondamentale la sua decifrazione?",
+      "a": "La Lineare B è la scrittura sillabica di tipo amministrativo adottata e riadattata dai Micenei; decifrata da Ventris e Chadwick, ha confermato che i Micenei parlavano e scrivevano una forma arcaica di greco."
+    },
+    {
+      "id": 12,
+      "q": "Come e quando avvenne il crollo dei palazzi micenei?",
+      "a": "Il crollo dei palazzi iniziò intorno al 1200 a.C.; l'ipotesi più accreditata ne attribuisce la causa non a invasioni esterne, ma a guerre interne e insurrezioni della massa contro le élites secolari, a cui si aggiunsero cause naturali come i terremoti."
+    },
+    {
+      "id": 13,
+      "q": "Come concepiva Erodoto il concetto di storia (historìe)?",
+      "a": "Per Erodoto, 'historìe' significava essenzialmente 'ricerca': un'indagine personale degli eventi passati unita all'esposizione pubblica (racconto) dei risultati ottenuti."
+    },
+    {
+      "id": 14,
+      "q": "Qual è il rapporto degli antichi storici con il racconto mitologico?",
+      "a": "Per gli storici greci il mito indicava una frattura temporale riferita agli eventi antecedenti alla guerra di Troia; era considerato un elemento lontano e difficile da ricostruire, ma non veniva ritenuto falso."
+    },
+    {
+      "id": 15,
+      "q": "Cosa definisce il periodo chiamato 'Secoli Bui'?",
+      "a": "I Secoli Bui (XI-IX secolo a.C.) sono un'età oscura successiva al crollo dei palazzi micenei, durante la quale si perse l'uso della scrittura ma che risultò feconda per la nascita della nuova e successiva civiltà greca."
+    }
+  ],
+  "Età Arcaica e Colonizzazione": [
+    {
+      "id": 16,
+      "q": "Che cos'è la polis e da quali parti principali è composta?",
+      "a": "La polis è la città-stato greca formata dall'unione di un centro urbano (asty) e della campagna circostante (chora)."
+    },
+    {
+      "id": 17,
+      "q": "Cosa si intende per sinecismo?",
+      "a": "Il sinecismo è il processo attraverso il quale più insediamenti sparsi si uniscono sotto un unico centro politico, economico e sacrale per formare una polis."
+    },
+    {
+      "id": 18,
+      "q": "Quali furono le cause principali della colonizzazione greca in Occidente nell'VIII secolo?",
+      "a": "Le cause includevano la mancanza di terra nella madrepatria, carestie, motivazioni economiche, demografiche e tensioni o conflitti politici interni."
+    },
+    {
+      "id": 19,
+      "q": "Chi era l'ecista e qual era il suo compito?",
+      "a": "L'ecista era il fondatore della colonia, una persona con autorità incaricata dalla città di origine per guidare il gruppo di giovani coloni verso la nuova terra."
+    },
+    {
+      "id": 20,
+      "q": "Cosa significa il termine 'apoichia'?",
+      "a": "L'apoichia è la nuova città coloniale indipendente, termine che letteralmente significa 'casa lontano'."
+    },
+    {
+      "id": 21,
+      "q": "Qual è il significato di 'metropoli' nel contesto coloniale greco?",
+      "a": "La metropoli era la città madre o città fondatrice da cui partivano i coloni per stabilire una nuova apoichia."
+    },
+    {
+      "id": 22,
+      "q": "A quale area geografica si riferisce storicamente il termine Magna Grecia?",
+      "a": "La Magna Grecia indicava solo la fascia costiera dell'Italia meridionale (esclusa la Sicilia), un'area divenuta culturalmente avanzata e ricca economicamente grazie alle colonie."
+    },
+    {
+      "id": 23,
+      "q": "Come si sviluppò la colonizzazione greca in Sicilia?",
+      "a": "La colonizzazione della Sicilia interessò principalmente le coste per fini commerciali e vide protagonisti coloni euboici (es. Naxos) e corinzi (es. Siracusa)."
+    },
+    {
+      "id": 24,
+      "q": "Chi fu Licurgo e quale importanza ebbe per l'ordinamento spartano?",
+      "a": "Licurgo fu il leggendario legislatore spartano che, ricevendo una legge oracolare (retra) da Delfi, stabilì le basi della costituzione e dell'ordinamento sociale di Sparta."
+    },
+    {
+      "id": 25,
+      "q": "Quale potenziale ruolo ebbero i Dori nel crollo miceneo secondo alcune ipotesi?",
+      "a": "Alcuni storici ipotizzano che i Dori fossero una popolazione preesistente resa subalterna, che causò la caduta dei Micenei tramite insurrezioni di massa nel Peloponneso."
+    },
+    {
+      "id": 26,
+      "q": "Chi erano gli Iloti nell'antica Sparta?",
+      "a": "Gli Iloti erano servi rurali, come i Messeni assoggettati durante le guerre, che venivano costretti a coltivare la terra per i cittadini spartiati."
+    },
+    {
+      "id": 27,
+      "q": "Chi erano i Parteni?",
+      "a": "I Parteni erano una generazione di giovani nati a Sparta da donne non legittimamente sposate durante la prima guerra messenica, privi dei diritti di cittadinanza."
+    },
+    {
+      "id": 28,
+      "q": "Come nacque la colonia spartana di Taranto?",
+      "a": "Taranto fu l'unica famosa colonia fondata da Sparta, creata proprio dai Parteni, i quali furono allontanati dalla madrepatria per scongiurare il pericolo di una guerra civile."
+    },
+    {
+      "id": 29,
+      "q": "Da quali organi principali era composto il governo di Sparta stabilito da Licurgo?",
+      "a": "L'ordinamento politico prevedeva una Diarchia (due re), la Gherusia (consiglio di anziani), un'Assemblea del popolo e un collegio di cinque efori."
+    },
+    {
+      "id": 30,
+      "q": "Come era strutturata la società spartana oltre agli Iloti?",
+      "a": "La società spartana includeva gli Spartiati (cittadini soldati con pieni diritti) e i Perieci (artigiani e commercianti liberi residenti nelle aree periferiche, ma senza diritti politici attivi)."
+    },
+    {
+      "id": 93,
+      "q": "Illustra il Kosmos (ordinamento politico) di Sparta attribuito a Licurgo, elencandone i principali organi istituzionali.",
+      "a": "Origine e Retra: La costituzione (o Kosmos, ordine) fu attribuita al leggendario legislatore Licurgo, ratificata divinamente da un oracolo di Delfi noto come Retra.\nDiarchia: La presenza anomala di due re (provenienti da due famiglie diverse), i cui poteri principali erano il comando militare e le funzioni sacre/religiose.\nGherusia (Consiglio degli Anziani): Formata da 28 spartiati over 60 più i 2 re. Mantenevano la carica a vita e detenevano un immenso potere deliberativo e propositivo sulle leggi.\nApella (Ekklesia): L'assemblea dei cittadini (Spartiati), che non poteva proporre leggi ma le approvava o le respingeva per acclamazione.\nEfori: Un collegio di 5 ispettori eletti annualmente dal popolo, con ampi poteri di controllo su tutti gli organi statali, inclusi i re, che erano tenuti a rispettare le leggi."
+    },
+    {
+      "id": 95,
+      "q": "Quali furono le cause della colonizzazione greca in Occidente (VIII-VI sec. a.C.) e quali erano i tratti principali della fondazione di una colonia?",
+      "a": "Cause: Carenza di terre fertili in madrepatria, carestie, sovrappopolazione, uniti a tensioni sociali o rischi di guerra civile (stasis).\nL'Ecista e l'Oracolo: Un contingente (spesso giovani senza famiglia) partiva guidato dall'Ecista, dopo aver consultato l'oracolo di Delfi che indicava la zona propizia all'insediamento.\nApoikia: La nuova città ('casa lontano') nasceva indipendente politicamente dalla metropoli (la madrepatria), seppur mantenendo affinità culturali e cultuali.\nDistribuzione terriera e Integrazione: I coloni si spartivano la terra in modo egualitario. Spesso, non portando donne, si univano alle popolazioni indigene locali tramite accordi o scontri, innescando un fenomeno di forte ellenizzazione territoriale."
+    }
+  ],
+  "Atene in Età Arcaica e Classica": [
+    {
+      "id": 31,
+      "q": "Qual è la principale caratteristica del codice di leggi attribuito a Draconte (ca. 621/0 a.C.)?",
+      "a": "Fu il primo codice scritto di Atene, celebre per la sua severità, che distingueva per la prima volta tra omicidio volontario e involontario, sottraendo la vendetta alle famiglie per affidarla allo Stato."
+    },
+    {
+      "id": 32,
+      "q": "In cosa consisteva la seisachtheia (scuotimento dei pesi) introdotta da Solone nel 594/3 a.C.?",
+      "a": "Consisteva nell'abolizione dei debiti contratti dai cittadini e della servitù per debiti, con il riscatto di coloro che erano stati venduti come schiavi fuori dall'Attica."
+    },
+    {
+      "id": 33,
+      "q": "Come divise la cittadinanza Solone e su quale criterio si basava questa divisione?",
+      "a": "Divise i cittadini in quattro classi (pentacosiomedimni, cavalieri, zeugiti, teti) basandosi sul censo agricolo (misurato in medimni o metrete), non più sulla nascita."
+    },
+    {
+      "id": 34,
+      "q": "Chi erano i teti nella riforma soloniana e quali diritti politici avevano?",
+      "a": "Erano la classe più povera (sotto i 200 medimni); non potevano accedere alle magistrature, ma partecipavano all'assemblea popolare (ekklesia) e al tribunale popolare (heliaia)."
+    },
+    {
+      "id": 35,
+      "q": "Come giunse al potere Pisistrato e che tipo di governo instaurò?",
+      "a": "Giunse al potere nel 546 a.C. con la forza grazie a mercenari e al ceto rurale svantaggiato, instaurando una tirannide che governò rispettando formalmente le leggi soloniane."
+    },
+    {
+      "id": 36,
+      "q": "Quali furono le principali politiche economiche e sociali di Pisistrato a favore dei piccoli proprietari terrieri?",
+      "a": "Istituì i giudici dei demi per amministrare la giustizia nelle campagne senza allontanare i contadini dal lavoro e concesse crediti agevolati per favorire l'agricoltura."
+    },
+    {
+      "id": 37,
+      "q": "Su quale pilastro amministrativo Clistene (508/7 a.C.) fondò la sua riforma per scardinare il potere delle famiglie aristocratiche?",
+      "a": "Sulla divisione del territorio dell'Attica in tre zone (città, costa, interno), ripartite in demi e raggruppate in trenta distretti (trittie) per mescolare la popolazione."
+    },
+    {
+      "id": 38,
+      "q": "Come creò Clistene le 10 nuove tribù ateniesi?",
+      "a": "Ciascuna delle 10 tribù fu formata associando per sorteggio tre trittie provenienti da zone geografiche diverse (una della costa, una dell'interno e una della città)."
+    },
+    {
+      "id": 39,
+      "q": "Qual era il ruolo e la composizione della Boulé (Consiglio) introdotta da Clistene?",
+      "a": "Era composta da 500 membri (50 per ogni tribù, scelti per sorteggio annuale) e aveva il compito di preparare l'ordine del giorno per i lavori dell'Assemblea (ekklesia)."
+    },
+    {
+      "id": 40,
+      "q": "Che cos'era l'ostracismo e qual era il suo scopo politico?",
+      "a": "Era una procedura di voto annuale con cui l'Assemblea esiliava per dieci anni un cittadino ritenuto pericoloso per la democrazia, senza perdita di beni o diritti civili."
+    },
+    {
+      "id": 41,
+      "q": "Quale ruolo sociale e legale era riservato alla donna ad Atene?",
+      "a": "La donna ateniese era priva di diritti politici e capacità giuridica, sottomessa a un tutore maschio (kyrios) e la sua vita era circoscritta al gineceo e alla gestione dell'oikos."
+    },
+    {
+      "id": 42,
+      "q": "Che cos'era la figura della epikleros nel diritto successorio ateniese?",
+      "a": "Era la figlia ereditiera (in assenza di fratelli maschi), esclusa dalla proprietà diretta dei beni paterni ma vincolata a sposare il parente maschio più prossimo per trasmettere il patrimonio ai figli."
+    },
+    {
+      "id": 43,
+      "q": "Come si differenziava l'educazione e la libertà di movimento delle donne a Sparta rispetto ad Atene?",
+      "a": "Le donne spartane godevano di grande libertà di movimento, praticavano attività fisica all'aperto per generare figli robusti e potevano ereditare e gestire proprietà in prima persona."
+    },
+    {
+      "id": 44,
+      "q": "Qual era il principale compito sociale richiesto alle donne a Sparta?",
+      "a": "Il loro compito fondamentale e celebrato dallo Stato era la procreazione di figli sani e forti destinati a diventare cittadini-soldati (spartiati)."
+    },
+    {
+      "id": 45,
+      "q": "Perché la riforma di Clistene è considerata l'atto di nascita della democrazia ateniese?",
+      "a": "Perché fondò l'organizzazione politica sull'appartenenza territoriale anziché su nascita o censo, introducendo il principio dell'isonomia (uguaglianza di fronte alla legge)."
+    },
+    {
+      "id": 92,
+      "q": "Descrivi la riforma istituzionale di Clistene ad Atene, spiegando il meccanismo della nuova divisione territoriale e il funzionamento della Boulè.",
+      "a": "Obiettivo: Mescolare la popolazione per spezzare il potere dell'aristocrazia e delle vecchie divisioni territoriali.\nDivisione in Trittie: L'Attica (coi suoi 139 demi) fu suddivisa in 30 trittie: 10 per la zona urbana, 10 per la costa e 10 per l'entroterra.\nTribù territoriali: Furono create 10 nuove tribù astratte, ciascuna formata estraendo a sorte una trittia della città, una della costa e una dell'entroterra.\nLa Boulè (Consiglio dei 500): Composta da 50 cittadini estratti a sorte per ogni tribù. Aveva il compito di preparare e discutere le leggi da presentare all'Ekklesia.\nPritania: A turno, ogni tribù guidava il Consiglio per una decima parte dell'anno (circa 36 giorni), garantendo un'ampia rappresentanza democratica a rotazione."
+    },
+    {
+      "id": 94,
+      "q": "Esponi le riforme economiche e sociali introdotte da Solone all'inizio del VI secolo a.C. ad Atene.",
+      "a": "Arbitrato sociale: Solone fu chiamato in un momento di gravissime tensioni civili tra ricchi proprietari terrieri e poveri.\nAbolizione della schiavitù per debiti: Conosciuta come la norma dello 'scuotimento dei pesi', Solone annullò debiti e ipoteche, vietando per il futuro che un cittadino potesse diventare schiavo di un altro cittadino ateniese.\nDivisione censitaria: Suddivise i cittadini in 4 classi basate sulla ricchezza agricola (Pentacosiomedimni, Cavalieri, Zeugiti, Teti), permettendo a chi si arricchiva di accedere alla vita politica (mobilità sociale), superando i privilegi di sangue della sola aristocrazia."
+    }
+  ],
+  "Guerre Persiane e l'Egemone Atene": [
+    {
+      "id": 46,
+      "q": "Chi diede il via alla rivolta ionica e a chi chiese alleanza?",
+      "a": "Aristagora, tiranno di Mileto, iniziò la rivolta nel 499 a.C. chiedendo aiuto a Sparta, che rifiutò, e poi ad Atene ed Eretria, che inviarono una flotta."
+    },
+    {
+      "id": 47,
+      "q": "Come si concluse la rivolta ionica nel 494 a.C.?",
+      "a": "Si concluse con una vittoria navale dei Persiani, che rasero al suolo Mileto e deportarono donne e bambini come monito per gli altri greci."
+    },
+    {
+      "id": 48,
+      "q": "Quando scoppiò la prima guerra persiana e quale fu la principale battaglia?",
+      "a": "Scoppiò nel 490 a.C. per volere di re Dario I e culminò nella battaglia di Maratona."
+    },
+    {
+      "id": 49,
+      "q": "Come riuscirono gli Ateniesi a vincere la battaglia di Maratona?",
+      "a": "Guidati dallo stratego Milziade, gli Ateniesi attaccarono con un improvviso sfondamento a ranghi compatti (grandi scudi ravvicinati) che disgregò l'esercito persiano."
+    },
+    {
+      "id": 50,
+      "q": "Quale riforma cruciale fu promossa da Temistocle prima della seconda guerra persiana?",
+      "a": "Temistocle convinse gli Ateniesi a usare l'argento delle miniere dell'Attica per costruire una flotta di 100 nuove triremi, intuendo che il potere di Atene dovesse basarsi sul mare."
+    },
+    {
+      "id": 51,
+      "q": "Chi guidò la seconda spedizione persiana contro la Grecia e come la preparò?",
+      "a": "Re Serse, figlio di Dario, avviò la seconda guerra persiana nel 480 a.C. con un enorme esercito, creando un ponte mobile di barche sull'Ellesponto e tagliando l'istmo del monte Atos."
+    },
+    {
+      "id": 52,
+      "q": "Cosa accadde alla battaglia delle Termopili?",
+      "a": "Il re spartano Leonida e 300 Spartiati difesero il passo per rallentare i Persiani; a causa di un traditore furono accerchiati e si sacrificarono fino all'ultimo uomo."
+    },
+    {
+      "id": 53,
+      "q": "Come riuscì Temistocle a far trionfare i Greci nella battaglia di Salamina?",
+      "a": "Temistocle attirò le grosse e poco manovrabili navi persiane nello stretto braccio di mare di Salamina, dove la flotta greca riuscì a distruggerle."
+    },
+    {
+      "id": 54,
+      "q": "Quale scontro terrestre decise le sorti della seconda guerra persiana?",
+      "a": "La battaglia di Platea (479/478 a.C.), dove l'esercito della lega ellenica guidato dallo spartano Pausania sconfisse le truppe persiane del generale Mardonio."
+    },
+    {
+      "id": 55,
+      "q": "Quale scopo primario aveva la Lega Delio-Attica fondata nel 477 a.C.?",
+      "a": "La lega fu fondata da Atene insieme alle città della Ionia e dell'Egeo per difendersi dalla Persia e vendicarsi delle aggressioni subite."
+    },
+    {
+      "id": 56,
+      "q": "Come funzionava il sistema di contribuzione della Lega Delio-Attica?",
+      "a": "Ogni città alleata doveva fornire navi e uomini per la flotta oppure pagare un tributo in talenti, che inizialmente veniva custodito nel santuario neutrale dell'isola di Delo."
+    },
+    {
+      "id": 57,
+      "q": "In che modo la Lega Delio-Attica si trasformò nell'Impero Ateniese?",
+      "a": "Quando alleati come Nasso (nel 461 a.C.) o Taso cercarono di uscire dall'alleanza, Atene usò la forza per asservirli, impedendo la defezione e trasformando l'alleanza in uno strumento imperialistico."
+    },
+    {
+      "id": 58,
+      "q": "Qual era la visione politica di Cimone rispetto all'egemonia in Grecia?",
+      "a": "Cimone, aristocratico dalle simpatie spartane, promuoveva la teoria della 'doppia egemonia', in cui Sparta avrebbe mantenuto il potere sulla terra e Atene sul mare."
+    },
+    {
+      "id": 59,
+      "q": "Perché Cimone fu ostracizzato nel 461 a.C.?",
+      "a": "Fu condannato all'esilio perché aveva convinto gli Ateniesi a inviare truppe in soccorso a Sparta durante la terza guerra messenica, ma gli Spartani rimandarono indietro l'esercito umiliando Atene."
+    },
+    {
+      "id": 60,
+      "q": "Quale fu la strategia politica di Temistocle al termine delle guerre persiane?",
+      "a": "Temistocle lavorò per rafforzare Atene costruendo le lunghe mura fino al Pireo e cercò di svincolare la città dall'egemonia spartana, inimicandosi però parte dell'opinione pubblica che lo ostracizzò nel 471 a.C."
+    },
+    {
+      "id": 96,
+      "q": "Ricostruisci il processo storico che ha portato la Lega Delio-Attica a trasformarsi da alleanza difensiva a impero ateniese.",
+      "a": "Nascita anti-persiana (477 a.C.): Nata per continuare la guerra contro la Persia. Le città (specie quelle della Ionia) fornivano navi o un tributo annuo (che veniva gestito dai tesorieri greci ed era inizialmente conservato a Delo).\nLa fine della secessione: Atene vietò l'uscita dalla lega. Quando Nasso nel 461 a.C. provò a ribellarsi, venne asservita con le armi. Questo mutò la natura dell'alleanza in uno strumento egemonico.\nSpostamento del tesoro e Cleruchie: Nel 454 a.C. Pericle spostò il tesoro ad Atene usandolo per finanziare l'edilizia (Partenone) e le cariche democratiche. Contemporaneamente Atene impose cleruchie (insediamenti fissi di coloni-soldati, es. a Lemno o in Eubea) per controllare militarmente i ribelli."
+    }
+  ],
+  "Guerra del Peloponneso e Crisi del V Secolo": [
+    {
+      "id": 61,
+      "q": "Quali furono i tre casus belli (pretesti) immediati che fecero scoppiare la guerra del Peloponneso nel 431 a.C.?",
+      "a": "I conflitti legati a Corcira e Potidea (colonie corinzie) in cui intervenne Atene, e il blocco commerciale (decreto) ateniese contro Megara."
+    },
+    {
+      "id": 62,
+      "q": "Quale fu la causa reale e profonda del conflitto secondo lo storico Tucidide?",
+      "a": "La costante crescita del potere imperialistico di Atene, che intimoriva Sparta e la sua coalizione spingendole alla guerra preventiva."
+    },
+    {
+      "id": 63,
+      "q": "In cosa consisteva la strategia iniziale di Pericle contro le invasioni peloponnesiache dell'Attica?",
+      "a": "Evitare lo scontro campale terrestre arroccando la popolazione dentro le Lunghe Mura e rifornendosi via mare con la flotta."
+    },
+    {
+      "id": 64,
+      "q": "Quale evento imprevisto nel 429 a.C. compromise la strategia di Pericle e ne causò la morte?",
+      "a": "Una devastante epidemia (la \"peste\" di Atene), favorita dal forte sovraffollamento all'interno delle mura urbane."
+    },
+    {
+      "id": 65,
+      "q": "Chi fu Brasida e quale successo strategico spartano ottenne nel 424 a.C.?",
+      "a": "Generale spartano che spostò l'offensiva in Tracia catturando Anfipoli, snodo vitale per gli approvvigionamenti ateniesi di legno e oro."
+    },
+    {
+      "id": 66,
+      "q": "Come si concluse la prima fase del conflitto (guerra archidamica) nel 421 a.C.?",
+      "a": "Con la Pace di Nicia, che impose un ritorno formale allo status quo ante ma lasciò insoddisfatti molti alleati di Sparta."
+    },
+    {
+      "id": 67,
+      "q": "Quale grave scandalo religioso coinvolse Alcibiade alla vigilia della spedizione in Sicilia del 415 a.C.?",
+      "a": "La mutilazione delle Erme (statue sacre), per la quale fu accusato di empietà costringendolo alla fuga in esilio a Sparta."
+    },
+    {
+      "id": 68,
+      "q": "Come si concluse la spedizione ateniese in Sicilia (415-413 a.C.)?",
+      "a": "In un disastro totale: la flotta ateniese fu distrutta a Siracusa, gli strateghi giustiziati e i superstiti imprigionati nelle latomie."
+    },
+    {
+      "id": 69,
+      "q": "Quali due consigli strategici diede Alcibiade agli Spartani durante il suo esilio?",
+      "a": "Fortificare stabilmente Decelea in Attica per bloccare le miniere d'argento e chiedere finanziamenti alla Persia per costruire una flotta."
+    },
+    {
+      "id": 70,
+      "q": "In quale battaglia decisiva del 405 a.C. Sparta distrusse la flotta ateniese?",
+      "a": "Nella battaglia di Egospotami, vinta grazie alla manovra a sorpresa del generale spartano Lisandro."
+    },
+    {
+      "id": 71,
+      "q": "In quale anno capitolò Atene e quali furono le principali condizioni di resa?",
+      "a": "Nel 404 a.C.; Atene dovette abbattere le Lunghe Mura, rinunciare alla flotta (eccetto 12 navi) e sciogliere la Lega delio-attica."
+    },
+    {
+      "id": 72,
+      "q": "Chi guidava il regime oligarchico imposto dagli spartani ad Atene dopo la resa?",
+      "a": "Crizia, filosofo e politico conservatore ultra-oligarchico, a capo del collegio dei Trenta (poi detti Trenta Tiranni)."
+    },
+    {
+      "id": 73,
+      "q": "Quale clima politico caratterizzò il governo dei Trenta Tiranni?",
+      "a": "Un regime del terrore durato pochi mesi, segnato da epurazioni sistematiche dei democratici, confische di beni e condanne arbitrarie."
+    },
+    {
+      "id": 74,
+      "q": "Chi guidò la riscossa militare dei democratici in esilio e la liberazione di Atene?",
+      "a": "Trasibulo, che radunò gli esuli e sconfisse gli oligarchi sul campo (scontro in cui morì lo stesso Crizia)."
+    },
+    {
+      "id": 75,
+      "q": "Quale provvedimento pacificò Atene dopo la caduta dei Trenta Tiranni?",
+      "a": "Un'amnistia generale (\"non ricordare il male\") promossa da Trasibulo per i reati politici, esclusi i soli Trenta Tiranni."
+    },
+    {
+      "id": 91,
+      "q": "Analizza le cause della Guerra del Peloponneso, distinguendo tra i pretesti occasionali e la \"causa vera\" individuata dallo storico Tucidide.",
+      "a": "Causa profonda (Tucidide): La guerra non nacque da semplici scaramucce, ma dal timore di Sparta e dei suoi alleati per la crescente potenza espansionistica e l'imperialismo di Atene, che stava soffocando le altre poleis.\nPretesto Corcira (435-433 a.C.): Corcira, forte colonia corinzia, entrò in conflitto con la madrepatria Corinto. Atene decise di stringere un'alleanza difensiva con Corcira, violando ufficiosamente la pace e scontrandosi con Corinto (alleata di Sparta).\nPretesto Potidea: Città della Calcidica, ex colonia di Corinto ma tributaria nella Lega delio-attica. Atene le impose un ultimatum (abbattere le mura e chiudere i contatti con Corinto), scatenandone la ribellione e l'intervento corinzio.\nPretesto Megara: Per punire il tradimento di Megara, passata all'asse spartano, Atene decretò un pesante embargo, impedendo ai megaresi l'accesso a tutti i porti della Lega Delio-Attica."
+    },
+    {
+      "id": 98,
+      "q": "Descrivi l'insediamento, le azioni e la caduta del governo dei Trenta Tiranni ad Atene al termine della Guerra del Peloponneso.",
+      "a": "Instaurazione oligarchica (404 a.C.): Con la capitolazione di Atene, il generale spartano Lisandro impose un governo formato da 30 membri guidati dall'aristocratico Crizia, con l'intento formale di ripristinare la 'Costituzione dei padri'.\nFase del Terrore: I Trenta usarono il potere in modo brutale: condannarono a morte sicofanti, oppositori democratici e concittadini abbienti per incamerarne i patrimoni. Persino il moderato Teramene, membro dei Trenta, venne fatto uccidere (con la cicuta) per la sua opposizione alle violenze.\nCaduta e restaurazione democratica: Il generale democratico Trasibulo, a capo degli esuli, organizzò la resistenza armata e rientrò in città. Dopo la morte di Crizia in battaglia, si arrivò (con la mediazione spartana) a una riconciliazione pacifica e a un'amnistia ('non ricordare il male'), reintroducendo una democrazia moderata."
+    }
+  ],
+  "Il IV Secolo e l'Età Ellenistica": [
+    {
+      "id": 76,
+      "q": "Quale tiranno governò su Reggio e Messina all'inizio del V secolo a.C., unificando lo Stretto?",
+      "a": "Anassila (o Anassilao)."
+    },
+    {
+      "id": 77,
+      "q": "Quale dinastia tirannica governò Gela e Siracusa nel V secolo a.C., raggiungendo il culmine con Gelone e Ierone I?",
+      "a": "I Dinomenidi."
+    },
+    {
+      "id": 78,
+      "q": "Quale sovrano siracusano si alleò con i Romani durante la prima guerra punica e governò pacificamente per oltre cinquant'anni nel III secolo a.C.?",
+      "a": "Ierone II."
+    },
+    {
+      "id": 79,
+      "q": "Quale conflitto (395-387 a.C.) vide una coalizione di poleis greche (Tebe, Atene, Corinto, Argo) allearsi contro Sparta con il sostegno persiano?",
+      "a": "La guerra di Corinto."
+    },
+    {
+      "id": 80,
+      "q": "Quale fu la pace, siglata nel 387/6 a.C. sotto gli auspici del re persiano Artaserse II, che pose fine alla guerra di Corinto riaffermando l'autonomia delle poleis?",
+      "a": "La pace di Antalcida (o pace del Re)."
+    },
+    {
+      "id": 81,
+      "q": "Quale polis greca esercitò l'egemonia in Grecia tra il 371 a.C. (battaglia di Leuttra) e il 362 a.C. (battaglia di Mantinea)?",
+      "a": "Tebe."
+    },
+    {
+      "id": 82,
+      "q": "Quali due famosi generali e strateghi guidarono l'egemonia tebana nel IV secolo a.C.?",
+      "a": "Pelopida ed Epaminonda."
+    },
+    {
+      "id": 83,
+      "q": "Quale associazione di stati greci fu fondata da Filippo II di Macedonia nel 338/7 a.C., dopo la battaglia di Cheronea, per preparare la guerra contro la Persia?",
+      "a": "La Lega di Corinto (o Lega panellenica)."
+    },
+    {
+      "id": 84,
+      "q": "In quale decisiva battaglia del 338 a.C. Filippo II di Macedonia sconfisse l'esercito coalizzato di Atene e Tebe?",
+      "a": "La battaglia di Cheronea."
+    },
+    {
+      "id": 85,
+      "q": "Quali furono le tre grandi battaglie campali in cui Alessandro Magno sconfisse le forze dell'Impero persiano?",
+      "a": "Granico (334 a.C.), Isso (333 a.C.) e Gaugamela (331 a.C.)."
+    },
+    {
+      "id": 86,
+      "q": "Quale celebre santuario oracolare egiziano visitò Alessandro Magno nel 331 a.C., venendo salutato come figlio di Amon?",
+      "a": "L'oracolo di Amon nell'oasi di Siwah."
+    },
+    {
+      "id": 87,
+      "q": "Come vennero chiamati i generali macedoni che, dopo la morte improvvisa di Alessandro Magno nel 323 a.C., si contesero la successione del suo impero?",
+      "a": "I Diadochi."
+    },
+    {
+      "id": 88,
+      "q": "Quali sono le tre principali dinastie nate dalla spartizione dell'impero di Alessandro Magno dopo la battaglia di Ipso?",
+      "a": "Antigonidi (Macedonia), Seleucidi (Siria/Asia) e Tolomei (Egitto)."
+    },
+    {
+      "id": 89,
+      "q": "Quali sono due caratteristiche culturali fondamentali del periodo ellenistico?",
+      "a": "Il cosmopolitismo (superamento della polis) e la koinè (lingua greca comune)."
+    },
+    {
+      "id": 90,
+      "q": "Quale evento storico e data segnano convenzionalmente la fine dell'età ellenistica e l'inizio dell'impero romano?",
+      "a": "La battaglia di Azio nel 31 a.C. (con la successiva annessione dell'Egitto tolemaico da parte di Ottaviano)."
+    },
+    {
+      "id": 97,
+      "q": "Descrivi i tratti principali della politica di fusione tra Greci e Orientali promossa da Alessandro Magno e le reazioni del suo esercito.",
+      "a": "Adozione di costumi persiani: Acquisito il trono di Persia, Alessandro iniziò a indossare vesti persiane, diadema e a richiedere la proskynesis (prostrazione), prassi che per i greci era segno di idolatria inaccettabile, causando tensioni e congiure tra i Macedoni (es. quella dei Paggi).\nLe Nozze di Susa (324 a.C.): Alessandro organizzò matrimoni di massa tra ufficiali e soldati macedoni e nobildonne persiane per fondere fisicamente e culturalmente le due etnie. Lui stesso prese in moglie figlie di Dario in un'ottica poligamica.\nIntegrazione militare e amministrativa: Ammise giovani persiani e formò una guardia di 'Immortali'; mantenne le satrapie, nominandovi talvolta funzionari locali per accattivarsi il favore orientale."
+    },
+    {
+      "id": 99,
+      "q": "Spiega le principali mosse militari e diplomatiche che permisero a Filippo II di Macedonia di assoggettare le poleis greche (fino alla Lega di Corinto).",
+      "a": "Riforme militari e strategiche: Potenziò l'esercito (creando la tattica della falange macedone con sarisse, ispirata a quella tebana) e si arricchì prendendo possesso di aree con legname e oro (Anfipoli e Calcidica), ingannando ripetutamente gli ateniesi nelle alleanze commerciali e territoriali.\nGuerra Sacra e riconoscimento greco: Intervenendo nella Guerra Sacra in difesa del santuario di Delfi, sconfisse i focesi e prese il controllo della Tessaglia. Fu così 'riconosciuto greco', inserito nell'Anfizionia delfica e ammesso alle Olimpiadi.\nVittoria di Cheronea (338 a.C.): Affrontò e sbaragliò le resistenze unite di Atene e Tebe in una battaglia campale epocale, dimostrando un'assoluta superiorità militare.\nLa Lega di Corinto (337 a.C.): Anziché annientare i greci, promosse una grande alleanza che univa tutta la Grecia (tranne Sparta) imponendosi come egemone per avviare una guerra panellenica di liberazione contro l'Impero Persiano."
+    },
+    {
+      "id": 100,
+      "q": "Traccia l'evoluzione politica e le figure salienti della tirannide a Siracusa, dai Dinomenidi fino ad Agatocle.",
+      "a": "I Dinomenidi (Gelone e Ierone): Tra il 485 e il 467 a.C., Siracusa divenne una potenza immensa. Gelone sconfisse l'avanzata cartaginese a Imera (480 a.C.), mentre Ierone favorì uno sviluppo culturale con un grande mecenatismo, frenando poi le spinte etrusche a Cuma (474 a.C.).\nDionisio I (fine V sec.): Riconosciuto 'stratego autokrator', avviò una forte politica imperialistica anche verso il Sud Italia, fondando città e legandosi con le colonie della lega italiota per contrastare sia i barbari indigeni che il nuovo rischio cartaginese.\nInstabilità e Timoleonte: Nel IV secolo ci furono gravi disordini (sotto Dionisio II). I siracusani invocarono la madrepatria Corinto, che inviò il generale Timoleonte, il quale riuscì temporaneamente a restaurare stabilità economica e politica vincendo i cartaginesi, ritirandosi poi dal potere.\nAgatocle (fine IV sec.): Prese il controllo contro un gruppo di mercenari, e col tempo assunse il titolo ellenistico di 'Re' (Basileus). Innovò la guerra portandola in territorio africano contro Cartagine. Nel suo testamento provò a restaurare la repubblica."
+    }
+  ]
+};
+
+        // Genera la categoria "Domande Aperte" (risposte più articolate, es. > 300 caratteri)
+        // e le rimuove dai macro-argomenti originari
+        (function() {
+            const openCards = [];
+            Object.keys(DATABASE_FLASHCARDS).forEach(topic => {
+                const originalDeck = DATABASE_FLASHCARDS[topic];
+                const briefCards = [];
+                
+                originalDeck.forEach(card => {
+                    if (card.a.length > 300) {
+                        openCards.push(JSON.parse(JSON.stringify(card)));
+                    } else {
+                        briefCards.push(card);
+                    }
+                });
+                
+                // Aggiorna il mazzo originale rimuovendo le domande aperte
+                DATABASE_FLASHCARDS[topic] = briefCards;
+            });
+            
+            if (openCards.length > 0) {
+                DATABASE_FLASHCARDS["📝 Domande Aperte (Saggi & Sintesi)"] = openCards;
+            }
+        })();
+
+        // App state
+        let currentDeck = [];
+        let errorDeck = [];
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let selectedTopic = "";
+        let originalDeckSize = 0;
+        let completedCount = 0;
+
+        // Initialize dashboard
+        function initDashboard() {
+            document.title = "Flashcards Storia Greca";
+            document.querySelector("p.subtitle").textContent = "Seleziona un argomento per iniziare lo studio";
+            const dashboard = document.getElementById("dashboard");
+            dashboard.innerHTML = "";
+            
+            Object.keys(DATABASE_FLASHCARDS).forEach(topic => {
+                const btn = document.createElement("button");
+                btn.className = "topic-btn";
+                btn.onclick = () => startSession(topic);
+                
+                const title = document.createElement("div");
+                title.className = "topic-title";
+                title.textContent = topic;
+                
+                const count = document.createElement("div");
+                count.className = "card-count";
+                count.textContent = DATABASE_FLASHCARDS[topic].length + " carte";
+                
+                btn.appendChild(title);
+                btn.appendChild(count);
+                dashboard.appendChild(btn);
+            });
+        }
+
+        // Start session
+        function startSession(topic, customCards = null) {
+            selectedTopic = topic;
+            
+            if (customCards) {
+                currentDeck = [...customCards];
+                // Keep the original total if we are continuing or just use the subdeck size
+                originalDeckSize = customCards.length;
+            } else {
+                currentDeck = JSON.parse(JSON.stringify(DATABASE_FLASHCARDS[topic]));
+                // Rimescola il mazzo iniziale
+                shuffleDeck(currentDeck);
+                originalDeckSize = currentDeck.length;
+            }
+            
+            errorDeck = [];
+            completedCount = 0;
+            currentCardIndex = 0;
+            isFlipped = false;
+
+            document.getElementById("dashboard").style.display = "none";
+            document.getElementById("end-container").style.display = "none";
+            document.getElementById("study-container").style.display = "flex";
+            
+            document.querySelector("p.subtitle").textContent = topic;
+            
+            showCard();
+        }
+
+        // Fisher-Yates Shuffle
+        function shuffleDeck(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Show card in study view
+        function showCard() {
+            if (currentDeck.length === 0) {
+                finishSession();
+                return;
+            }
+
+            isFlipped = false;
+            const flashcard = document.getElementById("flashcard");
+            const nextPreview = document.getElementById("flashcard-next");
+            const actionButtons = document.getElementById("action-buttons");
+            
+            // 1. Imposta subito i nuovi testi del mazzo principale PRIMA di resettare le classi.
+            // In questo modo, quando la carta riappare al centro, mostra già il nuovo testo senza flash
+            const currentCard = currentDeck[0];
+            document.getElementById("card-topic-label").textContent = selectedTopic;
+            document.getElementById("question-text").textContent = currentCard.q;
+            document.getElementById("answer-text").textContent = currentCard.a;
+
+            // 2. Disabilita temporaneamente la transizione per resettare rotazione e posizione istantaneamente
+            flashcard.className = "flashcard no-transition";
+            
+            // Ripristina l'aspetto iniziale della preview e dei bottoni
+            nextPreview.className = "flashcard-next-preview";
+            actionButtons.classList.remove("fade-out");
+            actionButtons.style.display = "none";
+            actionButtons.style.pointerEvents = "auto";
+
+            // Mostra la carta successiva nel mazzo di preview, se esiste
+            if (currentDeck.length > 1) {
+                nextPreview.style.display = "block";
+                const nextCard = currentDeck[1];
+                document.getElementById("card-next-topic-label").textContent = selectedTopic;
+                document.getElementById("next-question-text").textContent = nextCard.q;
+                nextPreview.classList.add("preview-enter");
+            } else {
+                nextPreview.style.display = "none";
+            }
+
+            // Forza reflow del browser per rendere effettivo il reset istantaneo
+            flashcard.offsetHeight;
+            
+            // Riattiva le transizioni al frame successivo
+            requestAnimationFrame(() => {
+                flashcard.classList.remove("no-transition");
+            });
+
+            updateProgress();
+        }
+
+        // Flip Card
+        function flipCard() {
+            const flashcard = document.getElementById("flashcard");
+            // Evita di girare la carta se è in corso un'animazione
+            if (flashcard.classList.contains("swipe-away") || flashcard.classList.contains("send-to-back")) {
+                return;
+            }
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                flashcard.classList.add("flipped");
+                document.getElementById("action-buttons").style.display = "grid";
+            } else {
+                flashcard.classList.remove("flipped");
+                document.getElementById("action-buttons").style.display = "none";
+            }
+        }
+
+        // Handle Lo so / Non la so
+        function handleResponse(knew) {
+            const flashcard = document.getElementById("flashcard");
+            const nextPreview = document.getElementById("flashcard-next");
+            const actionButtons = document.getElementById("action-buttons");
+            
+            // Evita doppi clic o tasti veloci
+            if (flashcard.classList.contains("swipe-away") || flashcard.classList.contains("send-to-back")) {
+                return;
+            }
+            
+            // Disattiva la transizione 3D della carta per evitare conflitti con l'animazione di swipe/send-to-back
+            flashcard.classList.add("no-transition");
+            
+            // Disattiva e sfuma i pulsanti d'azione durante la transizione
+            actionButtons.style.pointerEvents = "none";
+            actionButtons.classList.add("fade-out");
+
+            // Promuovi visivamente la carta di preview portandola in primo piano
+            if (currentDeck.length > 1) {
+                nextPreview.classList.add("promote-to-front");
+            }
+
+            // Applica l'animazione corretta
+            if (knew) {
+                flashcard.classList.add("swipe-away");
+            } else {
+                flashcard.classList.add("send-to-back");
+            }
+
+            // Attendi la fine dell'animazione (450ms) prima di mostrare la prossima carta
+            setTimeout(() => {
+                const currentCard = currentDeck.shift(); // Rimuovi la carta corrente in cima
+
+                if (knew) {
+                    completedCount++;
+                } else {
+                    // Aggiungi a errorDeck se non è già presente
+                    if (!errorDeck.some(c => c.id === currentCard.id)) {
+                        errorDeck.push(currentCard);
+                    }
+
+                    // Reinserisci la carta nel mazzo corrente in una posizione semi-casuale (dalla metà alla fine)
+                    if (currentDeck.length === 0) {
+                        currentDeck.push(currentCard); // È l'ultima carta rimasta
+                    } else {
+                        const minIndex = Math.floor(currentDeck.length / 2);
+                        const maxIndex = currentDeck.length;
+                        const randomInsertIndex = minIndex + Math.floor(Math.random() * (maxIndex - minIndex + 1));
+                        currentDeck.splice(randomInsertIndex, 0, currentCard);
+                    }
+                }
+                
+                showCard();
+            }, 450);
+        }
+
+        // Update progress bar & text
+        function updateProgress() {
+            // Calcolo del progresso basato sul totale e sul rimanente
+            // Poiché le carte possono essere reinserite, calcoliamo la percentuale di completamento reale
+            const totalRemaining = currentDeck.length;
+            const progressPercent = originalDeckSize > 0 
+                ? Math.min(100, Math.round((completedCount / originalDeckSize) * 100))
+                : 100;
+
+            document.getElementById("progress-text").textContent = `Carte completate: ${completedCount} | Rimanenti nel mazzo: ${totalRemaining}`;
+            document.getElementById("progress-percentage").textContent = `${progressPercent}% completato`;
+            document.getElementById("progress-bar-fill").style.width = `${progressPercent}%`;
+        }
+
+        // Finish session
+        function finishSession() {
+            document.getElementById("study-container").style.display = "none";
+            document.getElementById("end-container").style.display = "flex";
+            document.querySelector("p.subtitle").textContent = "Sessione Terminata";
+
+            const errorBox = document.getElementById("error-box");
+            if (errorDeck.length > 0) {
+                errorBox.style.display = "block";
+                document.getElementById("error-count-badge").textContent = errorDeck.length;
+                document.getElementById("end-message").textContent = `Hai esaminato tutte le carte, ma ne rimangono ${errorDeck.length} su cui hai avuto incertezze.`;
+            } else {
+                errorBox.style.display = "none";
+                document.getElementById("end-message").textContent = "Grandioso! Hai risposto correttamente a tutte le flashcard di questo mazzo al primo colpo o nei successivi tentativi!";
+            }
+        }
+
+        // Retry errors only
+        function retryErrors() {
+            const errorCards = [...errorDeck];
+            startSession(selectedTopic, errorCards);
+        }
+
+        // Exit session and return to dashboard
+        function exitSession() {
+            document.getElementById("study-container").style.display = "none";
+            document.getElementById("end-container").style.display = "none";
+            document.getElementById("dashboard").style.display = "grid";
+            initDashboard();
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener("keydown", (e) => {
+            const studyContainer = document.getElementById("study-container");
+            if (window.getComputedStyle(studyContainer).display !== "none") {
+                if (e.code === "Space") {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.key === "1" && isFlipped) {
+                    handleResponse(false);
+                } else if (e.key === "2" && isFlipped) {
+                    handleResponse(true);
+                }
+            }
+        });
+
+        // Load dashboard on start
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>
